@@ -4,8 +4,13 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-// Use the provided connection string directly if env var is not set
-const connectionString = process.env.DATABASE_URL || "postgresql://postgres:qwerty@db.pxwwqkoerrzydnhstfkm.supabase.co:5432/postgres?sslmode=require";
+if (!process.env.DATABASE_URL) {
+  throw new Error(
+    "DATABASE_URL must be set. Did you forget to provision a database?",
+  );
+}
+
+const connectionString = process.env.DATABASE_URL;
 
 export const pool = new Pool({ 
   connectionString,

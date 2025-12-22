@@ -4,12 +4,12 @@ import * as schema from "@shared/schema";
 
 const { Pool } = pg;
 
-// Use SUPABASE_DATABASE_URL if provided, otherwise fall back to DATABASE_URL
-const connectionString = process.env.SUPABASE_DATABASE_URL || process.env.DATABASE_URL;
+// Use built-in Replit database
+const connectionString = process.env.DATABASE_URL;
 
 if (!connectionString) {
   throw new Error(
-    "DATABASE_URL or SUPABASE_DATABASE_URL must be set. Did you forget to provision a database?",
+    "DATABASE_URL must be set. Please provision a database in Replit.",
   );
 }
 

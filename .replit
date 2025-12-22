@@ -41,4 +41,4 @@ waitForPort = 5000
 [userenv]
 
 [userenv.shared]
-SUPABASE_DATABASE_URL = "postgresql://postgres:Millana2015/@db.pxwwqkoerrzydnhstfkm.supabase.co:5432/postgres"
+SUPABASE_DATABASE_URL = "postgresql://postgres:Millana2015@db.pxwwqkoerrzydnhstfkm.supabase.co:5432/postgres?sslmode=require"

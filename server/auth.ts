@@ -5,7 +5,8 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User } from "@shared/schema";
+import { User, insertUserSchema } from "@shared/schema";
+import { z } from "zod";
 
 const scryptAsync = promisify(scrypt);
 
@@ -65,14 +66,17 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
-      const existingUser = await storage.getUserByUsername(req.body.username);
+      // Validate input
+      const parsed = insertUserSchema.parse(req.body);
+      
+      const existingUser = await storage.getUserByUsername(parsed.username);
       if (existingUser) {
-        return res.status(400).send("Username already exists");
+        return res.status(400).json({ message: "Пользователь с таким именем уже существует" });
       }
 
-      const hashedPassword = await hashPassword(req.body.password);
+      const hashedPassword = await hashPassword(parsed.password);
       const user = await storage.createUser({
-        ...req.body,
+        username: parsed.username,
         password: hashedPassword,
       });
 
@@ -81,6 +85,12 @@ export function setupAuth(app: Express) {
         res.status(201).json(user);
       });
     } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ 
+          message: "Неверные данные", 
+          errors: err.errors 
+        });
+      }
       next(err);
     }
   });
